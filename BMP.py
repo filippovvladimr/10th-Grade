@@ -5,7 +5,7 @@ def write_vertical(answer, n, m, k):
     for i in range(n):
         color = int(255.0 * (n - 1 - i) / (n - 1)) if n > 1 else 255
         for j in range(m):
-            answer.write(bytes((color, color, color)))  # B, G, R
+            answer.write(bytes((color, color, color))) 
 
         for p in range(3 * m, k):
             answer.write(b"\x00")
@@ -18,7 +18,7 @@ def write_diagonal(answer, n, m, k):
             dx = j / (m - 1) if m > 1 else 0.0
             t = (dx + dy) / 2.0
             color = int(255.0 * (1.0 - t))
-            answer.write(bytes((color, color, color)))  # B, G, R
+            answer.write(bytes((color, color, color)))  
 
         for p in range(3 * m, k):
             answer.write(b"\x00")
