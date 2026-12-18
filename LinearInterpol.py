@@ -3,47 +3,7 @@ from math import floor
 import numpy as np
 from PIL import Image
 
-
-def cubic_weight(distance):
-    t = abs(distance)
-    if t <= 1:
-        return 1.5 * t**3 - 2.5 * t**2 + 1
-    if t < 2:
-        return -0.5 * t**3 + 2.5 * t**2 - 4 * t + 2
-    return 0.0
-
-
-def bicubic_resize(matrix, new_width, new_height):
-    source = np.asarray(matrix, dtype=float)
-    height, width = source.shape
-    result = np.empty((new_height, new_width), dtype=float)
-
-    for row in range(new_height):
-        y = (row + 0.5) * height / new_height - 0.5
-        i = floor(y)
-
-        for col in range(new_width):
-            x = (col + 0.5) * width / new_width - 0.5
-            j = floor(x)
-
-            value = 0.0
-            for src_row in range(i - 1, i + 3):
-                r = max(0, min(src_row, height - 1))
-                wy = cubic_weight(y - src_row)
-
-                for src_col in range(j - 1, j + 3):
-                    c = max(0, min(src_col, width - 1))
-                    wx = cubic_weight(x - src_col)
-                    value += source[r, c] * wy * wx
-
-            result[row, col] = value
-
-    return np.rint(np.clip(result, 0, 255)).astype(np.uint8)
-
-
-def main():
-    I = np.array([
-        [154, 158, 161, 132,  54,  53,  52,  49,  40,  49,  91,  74, 105,  90,  88,  89,  90,  92,  91, 107, 100, 135,  99,  99,  99,  99, 100,  98, 102, 105, 128, 153,  78,  52,  41,  49,  61, 157, 159, 158, 158, 159, 156, 119, 116, 113, 111, 110],
+im = [[154, 158, 161, 132,  54,  53,  52,  49,  40,  49,  91,  74, 105,  90,  88,  89,  90,  92,  91, 107, 100, 135,  99,  99,  99,  99, 100,  98, 102, 105, 128, 153,  78,  52,  41,  49,  61, 157, 159, 158, 158, 159, 156, 119, 116, 113, 111, 110],
         [154, 161, 164,  94,  54,  53,  52,  46,  47,  78, 142,  76, 105,  91,  91,  93,  95,  95,  95, 112, 104, 141, 103, 103, 102, 103, 104, 102, 108, 105, 135, 115, 144,  62,  47,  46,  52, 137, 160, 159, 159, 159, 159, 134, 115, 113, 111, 110],
         [153, 163, 162,  62,  54,  53,  51,  46,  63, 135, 108,  74, 106,  96,  95,  96,  97,  99,  99, 118, 110, 150, 107, 107, 105, 105, 106, 105, 114, 104, 141, 102, 138, 114,  53,  43,  51, 110, 161, 160, 160, 159, 159, 151, 117, 114, 111, 107],
         [152, 165, 137,  56,  55,  53,  49,  53, 102, 137,  92,  76, 109, 103,  99,  99, 100, 102, 104, 124, 115, 157, 112, 110, 108, 108, 108, 107, 119, 102, 148, 105, 108, 158,  71,  47,  51,  87, 161, 161, 160, 159, 158, 159, 125, 114, 113, 110],
@@ -107,11 +67,51 @@ def main():
         [ 71,  72,  72,  73,  72,  72,  72,  71,  70,  70,  73,  75,  77,  80,  84,  90,  96,  74,  62,  54,  52,  92,  99,  57,  60,  62,  78,  88,  81,  78,  75,  71,  69,  69,  68,  67,  65,  63,  63,  62,  60,  58,  58,  57,  54,  51,  49,  47],
         [ 71,  71,  71,  71,  71,  71,  71,  70,  70,  70,  72,  74,  75,  79,  82,  87,  91,  87,  71,  56,  56,  85,  93,  57,  59,  61,  70,  84,  78,  75,  72,  68,  66,  66,  67,  66,  65,  63,  62,  62,  59,  58,  56,  57,  53,  50,  48,  44],
         [ 68,  70,  70,  71,  70,  71,  70,  70,  71,  70,  72,  74,  75,  77,  81,  84,  86,  88,  68,  55,  58,  80,  90,  56,  58,  60,  65,  81,  77,  73,  70,  68,  66,  67,  65,  66,  64,  63,  62,  61,  59,  58,  57,  55,  52,  49,  45,  41],
-    ], dtype=np.uint8)
+]
+
+
+def cubic_weight(distance):
+    t = abs(distance)
+    if t <= 1:
+        return 1.5 * t**3 - 2.5 * t**2 + 1
+    if t < 2:
+        return -0.5 * t**3 + 2.5 * t**2 - 4 * t + 2
+    return 0.0
+
+
+def bicubic_resize(matrix, new_width, new_height):
+    source = np.asarray(matrix, dtype=float)
+    height, width = source.shape
+    result = np.empty((new_height, new_width), dtype=float)
+
+    for row in range(new_height):
+        y = (row + 0.5) * height / new_height - 0.5
+        i = floor(y)
+
+        for col in range(new_width):
+            x = (col + 0.5) * width / new_width - 0.5
+            j = floor(x)
+
+            value = 0.0
+            for src_row in range(i - 1, i + 3):
+                r = max(0, min(src_row, height - 1))
+                wy = cubic_weight(y - src_row)
+
+                for src_col in range(j - 1, j + 3):
+                    c = max(0, min(src_col, width - 1))
+                    wx = cubic_weight(x - src_col)
+                    value += source[r, c] * wy * wx
+
+            result[row, col] = value
+
+    return np.rint(np.clip(result, 0, 255)).astype(np.uint8)
+
+def Biliniar_resize():
+    I = np.array(im, dtype=np.uint8)
 
     Y, X = I.shape
-    scale = 16
-    X2, Y2 = X * scale, Y * scale
+
+    X2, Y2 =24, 32
 
     J = np.empty((Y2, X2), dtype=float)
 
@@ -133,13 +133,43 @@ def main():
             bottom = (1 - dx) * I[i1, j0] + dx * I[i1, j1]
             J[row, col] = (1 - dy) * top + dy * bottom
 
-    J_bilinear = np.rint(np.clip(J, 0, 255)).astype(np.uint8)
-    J_bicubic = bicubic_resize(I, X2, Y2)
+    return np.rint(np.clip(J, 0, 255)).astype(np.uint8)
+def upscale():
+    I = Biliniar_resize()
 
-    Image.fromarray(I).save("photo_original.bmp")
+    Y, X = I.shape
+
+    X2, Y2 = 48, 64
+
+    J = np.empty((Y2, X2), dtype=float)
+
+    for row in range(Y2):
+        y = (row + 0.5) * Y / Y2 - 0.5
+        i = floor(y)
+        dy = y - i
+        i0 = max(0, min(i, Y - 1))
+        i1 = max(0, min(i + 1, Y - 1))
+
+        for col in range(X2):
+            x = (col + 0.5) * X / X2 - 0.5
+            j = floor(x)
+            dx = x - j
+            j0 = max(0, min(j, X - 1))
+            j1 = max(0, min(j + 1, X - 1))
+
+            top = (1 - dx) * I[i0, j0] + dx * I[i0, j1]
+            bottom = (1 - dx) * I[i1, j0] + dx * I[i1, j1]
+            J[row, col] = (1 - dy) * top + dy * bottom
+    return np.rint(np.clip(J, 0, 255)).astype(np.uint8)
+
+
+def main():
+
+    J_bilinear = Biliniar_resize()
+
+    Image.fromarray(np.array(im, dtype=np.uint8)).save("photo_original.bmp")
     Image.fromarray(J_bilinear).save("image.bmp")
-    Image.fromarray(J_bicubic).save("image_bicubic.bmp")
+    Image.fromarray(upscale()).save("imageupscale.bmp")
 
 
-if __name__ == "__main__":
-    main()
+main()
